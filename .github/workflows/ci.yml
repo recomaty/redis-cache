@@ -27,6 +27,21 @@ jobs:
       - name: Unit tests (with coverage)
         run: dotnet test RedisCache.Tests/RedisCache.Tests.csproj --configuration Release --collect:"XPlat Code Coverage" --settings coverlet.runsettings
 
+      - name: Generate coverage summary
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"RedisCache.Tests/TestResults/**/coverage.cobertura.xml" -targetdir:"./coveragereport" -reporttypes:TextSummary
+
+      - name: Enforce coverage >= 90%
+        run: |
+          summary=$(grep -oP 'Line coverage: \K[0-9.]+' ./coveragereport/Summary.txt | head -n 1)
+          if [ -z "$summary" ]; then
+            echo "Coverage summary not found."
+            exit 1
+          fi
+          echo "Line coverage: $summary%"
+          awk -v cov="$summary" 'BEGIN { exit (cov+0 < 90) ? 1 : 0 }'
+
       - name: Feature tests (BDD)
         run: make bdd-run
 

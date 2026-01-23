@@ -4,7 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Authors>IDCT Bartosz Pachołek <bartosz+github@idct.tech>; R3 Polska Sp. z o.o.</Authors>
+    <Authors>IDCT Bartosz Pachołek; R3 Polska Sp. z o.o.</Authors>
     <Company>R3 Polska Sp. z o.o.</Company>
     <Version>1.0.0</Version>
     <PackageLicenseExpression>BSD-3-Clause</PackageLicenseExpression>
