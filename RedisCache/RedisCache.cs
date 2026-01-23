@@ -7,8 +7,8 @@ using StackExchange.Redis;
 namespace R3Polska.Cache.Redis;
 
 /// <summary>
-/// Implementacja cache Redis z obsługą serializacji JSON, operacji wsadowych i wygasania.
-/// Automatycznie serializuje i deserializuje obiekty, z wyjątkiem wartości typu string.
+/// Redis cache implementation with JSON serialization support, batch operations, and expiration.
+/// Automatically serializes and deserializes objects, except for string values.
 /// </summary>
 public class RedisCache(IConnectionMultiplexer redis) : ICache
 {
@@ -20,11 +20,11 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
 
 
     /// <summary>
-    /// Asynchronicznie wykonuje grupę operacji Redis.
-    /// Wszystkie operacje są wykonywane atomowo w ramach jednej transakcji.
+    /// Asynchronously executes a group of Redis operations.
+    /// All operations are executed atomically within a single transaction.
     /// </summary>
-    /// <param name="batchOperations">Akcja definiująca operacje do wykonania.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="batchOperations">Action defining operations to execute.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     public async Task ExecuteBatchAsync(Action<ICacheBatch> batchOperations)
     {
         var batch = _db.CreateBatch();
@@ -37,11 +37,11 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie pobiera wartość z cache pod podanym kluczem.
+    /// Asynchronously retrieves a value from cache by the given key.
     /// </summary>
-    /// <typeparam name="T">Typ pobieranej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym przechowywana jest wartość.</param>
-    /// <returns>Wartość przechowywana pod kluczem lub default, jeśli klucz nie istnieje.</returns>
+    /// <typeparam name="T">Type of the value to retrieve.</typeparam>
+    /// <param name="key">Key under which the value is stored.</param>
+    /// <returns>Value stored under the key or default if the key does not exist.</returns>
     public async Task<T?> GetAsync<T>(string key)
     {
         var value = await _db.StringGetAsync(key);
@@ -56,11 +56,11 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie próbuje pobrać wartość z cache pod podanym kluczem.
+    /// Asynchronously attempts to retrieve a value from cache by the given key.
     /// </summary>
-    /// <typeparam name="T">Typ pobieranej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym przechowywana jest wartość.</param>
-    /// <returns>Tuple zawierająca informację czy klucz został znaleziony oraz pobraną wartość.</returns>
+    /// <typeparam name="T">Type of the value to retrieve.</typeparam>
+    /// <param name="key">Key under which the value is stored.</param>
+    /// <returns>Tuple containing information whether the key was found and the retrieved value.</returns>
     public async Task<(bool Found, T? Value)> TryGetValueAsync<T>(string key)
     {
         var exists = await _db.KeyExistsAsync(key);
@@ -74,14 +74,14 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie zapisuje wartość w cache pod podanym kluczem.
-    /// Wartości typu string są zapisywane bezpośrednio, inne typy są serializowane do JSON.
+    /// Asynchronously stores a value in cache under the given key.
+    /// String values are stored directly, other types are serialized to JSON.
     /// </summary>
-    /// <typeparam name="T">Typ zapisywanej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym zostanie zapisana wartość.</param>
-    /// <param name="value">Wartość do zapisania.</param>
-    /// <param name="expiration">Opcjonalny czas wygaśnięcia klucza.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <typeparam name="T">Type of the value to store.</typeparam>
+    /// <param name="key">Key under which the value will be stored.</param>
+    /// <param name="value">Value to store.</param>
+    /// <param name="expiration">Optional key expiration time.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     public async Task SetAsync<T>(string key, T value, TimeSpan? expiration = null)
     {
         string serialized;
@@ -95,13 +95,13 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie zapisuje wartość w cache pod podanym kluczem z zaawansowanymi opcjami wygasania.
+    /// Asynchronously stores a value in cache under the given key with advanced expiration options.
     /// </summary>
-    /// <typeparam name="T">Typ zapisywanej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym zostanie zapisana wartość.</param>
-    /// <param name="value">Wartość do zapisania.</param>
-    /// <param name="options">Opcje konfiguracji wpisu cache.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <typeparam name="T">Type of the value to store.</typeparam>
+    /// <param name="key">Key under which the value will be stored.</param>
+    /// <param name="value">Value to store.</param>
+    /// <param name="options">Cache entry configuration options.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     public async Task SetAsync<T>(string key, T value, RedisCacheEntryOptions options)
     {
         string serialized;
@@ -116,42 +116,42 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie usuwa klucz z cache.
+    /// Asynchronously removes a key from cache.
     /// </summary>
-    /// <param name="key">Klucz do usunięcia.</param>
-    /// <returns>True jeśli klucz został usunięty, false jeśli klucz nie istniał.</returns>
+    /// <param name="key">Key to remove.</param>
+    /// <returns>True if the key was removed, false if the key did not exist.</returns>
     public async Task<bool> RemoveAsync(string key)
     {
         return await _db.KeyDeleteAsync(key);
     }
 
     /// <summary>
-    /// Asynchronicznie sprawdza, czy klucz istnieje w cache.
+    /// Asynchronously checks if a key exists in cache.
     /// </summary>
-    /// <param name="key">Klucz do sprawdzenia.</param>
-    /// <returns>True jeśli klucz istnieje, false w przeciwnym przypadku.</returns>
+    /// <param name="key">Key to check.</param>
+    /// <returns>True if the key exists, false otherwise.</returns>
     public async Task<bool> ExistsAsync(string key)
     {
         return await _db.KeyExistsAsync(key);
     }
 
     /// <summary>
-    /// Asynchronicznie dodaje klucz na koniec listy w Redis.
+    /// Asynchronously adds a key to the end of a list in Redis.
     /// </summary>
-    /// <param name="list">Nazwa listy, do której zostanie dodany klucz.</param>
-    /// <param name="key">Klucz do dodania do listy.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="list">Name of the list to which the key will be added.</param>
+    /// <param name="key">Key to add to the list.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     public async Task AddToList(string list, string key)
     {
         await _db.ListRightPushAsync(list, key);
     }
 
     /// <summary>
-    /// Asynchronicznie usuwa klucz z listy w Redis.
+    /// Asynchronously removes a key from a list in Redis.
     /// </summary>
-    /// <param name="list">Nazwa listy, z której zostanie usunięty klucz.</param>
-    /// <param name="key">Klucz do usunięcia z listy.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="list">Name of the list from which the key will be removed.</param>
+    /// <param name="key">Key to remove from the list.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     public async Task RemoveFromList(string list, string key)
     {
         await _db.ListRemoveAsync(list, key);
@@ -170,12 +170,12 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
     }
 
     /// <summary>
-    /// Asynchronicznie pobiera wszystkie elementy z listy w Redis.
-    /// Deserializuje każdy element z JSON do określonego typu.
+    /// Asynchronously retrieves all elements from a list in Redis.
+    /// Deserializes each element from JSON to the specified type.
     /// </summary>
-    /// <typeparam name="T">Typ elementów w liście.</typeparam>
-    /// <param name="list">Nazwa listy, z której zostaną pobrane elementy.</param>
-    /// <returns>Lista zawierająca wszystkie zdeserializowane elementy z Redis.</returns>
+    /// <typeparam name="T">Type of elements in the list.</typeparam>
+    /// <param name="list">Name of the list from which elements will be retrieved.</param>
+    /// <returns>List containing all deserialized elements from Redis.</returns>
     public async Task<List<T>> GetAllFromList<T>(string list)
     {
         var range = await _db.ListRangeAsync(list);

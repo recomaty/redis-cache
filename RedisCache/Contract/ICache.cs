@@ -1,93 +1,93 @@
 namespace R3Polska.Cache.Redis.Contract;
 
 /// <summary>
-/// Interfejs zapewniający operacje cache'owania danych w bazie Redis.
-/// Umożliwia zarządzanie pojedynczymi wpisami oraz listami z obsługą wygasania kluczy.
+/// Interface providing data caching operations in Redis database.
+/// Enables management of individual entries and lists with key expiration support.
 /// </summary>
 public interface ICache
 {
     /// <summary>
-    /// Asynchronicznie pobiera wartość z cache pod podanym kluczem.
+    /// Asynchronously retrieves a value from cache by the given key.
     /// </summary>
-    /// <typeparam name="T">Typ pobieranej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym przechowywana jest wartość.</param>
-    /// <returns>Wartość przechowywana pod kluczem lub null, jeśli klucz nie istnieje.</returns>
+    /// <typeparam name="T">Type of the value to retrieve.</typeparam>
+    /// <param name="key">Key under which the value is stored.</param>
+    /// <returns>Value stored under the key or null if the key does not exist.</returns>
     Task<T?> GetAsync<T>(string key);
     
     /// <summary>
-    /// Asynchronicznie próbuje pobrać wartość z cache pod podanym kluczem.
+    /// Asynchronously attempts to retrieve a value from cache by the given key.
     /// </summary>
-    /// <typeparam name="T">Typ pobieranej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym przechowywana jest wartość.</param>
-    /// <returns>Krotka zawierająca informację czy klucz został znaleziony oraz pobraną wartość.</returns>
+    /// <typeparam name="T">Type of the value to retrieve.</typeparam>
+    /// <param name="key">Key under which the value is stored.</param>
+    /// <returns>Tuple containing information whether the key was found and the retrieved value.</returns>
     Task<(bool Found, T? Value)> TryGetValueAsync<T>(string key);
     
     /// <summary>
-    /// Asynchronicznie zapisuje wartość w cache pod podanym kluczem.
+    /// Asynchronously stores a value in cache under the given key.
     /// </summary>
-    /// <typeparam name="T">Typ zapisywanej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym zostanie zapisana wartość.</param>
-    /// <param name="value">Wartość do zapisania.</param>
-    /// <param name="expiration">Opcjonalny czas wygaśnięcia klucza. Jeśli null, klucz nie wygasa.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <typeparam name="T">Type of the value to store.</typeparam>
+    /// <param name="key">Key under which the value will be stored.</param>
+    /// <param name="value">Value to store.</param>
+    /// <param name="expiration">Optional key expiration time. If null, the key does not expire.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     Task SetAsync<T>(string key, T value, TimeSpan? expiration = null);
     
     /// <summary>
-    /// Asynchronicznie zapisuje wartość w cache pod podanym kluczem z zaawansowanymi opcjami.
+    /// Asynchronously stores a value in cache under the given key with advanced options.
     /// </summary>
-    /// <typeparam name="T">Typ zapisywanej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym zostanie zapisana wartość.</param>
-    /// <param name="value">Wartość do zapisania.</param>
-    /// <param name="options">Opcje konfiguracji wpisu cache.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <typeparam name="T">Type of the value to store.</typeparam>
+    /// <param name="key">Key under which the value will be stored.</param>
+    /// <param name="value">Value to store.</param>
+    /// <param name="options">Cache entry configuration options.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     Task SetAsync<T>(string key, T value, RedisCacheEntryOptions options);
     
     /// <summary>
-    /// Asynchronicznie usuwa klucz z cache.
+    /// Asynchronously removes a key from cache.
     /// </summary>
-    /// <param name="key">Klucz do usunięcia.</param>
-    /// <returns>True jeśli klucz został usunięty, false jeśli klucz nie istniał.</returns>
+    /// <param name="key">Key to remove.</param>
+    /// <returns>True if the key was removed, false if the key did not exist.</returns>
     Task<bool> RemoveAsync(string key);
     
     /// <summary>
-    /// Asynchronicznie sprawdza, czy klucz istnieje w cache.
+    /// Asynchronously checks if a key exists in cache.
     /// </summary>
-    /// <param name="key">Klucz do sprawdzenia.</param>
-    /// <returns>True jeśli klucz istnieje, false w przeciwnym przypadku.</returns>
+    /// <param name="key">Key to check.</param>
+    /// <returns>True if the key exists, false otherwise.</returns>
     Task<bool> ExistsAsync(string key);
     
     /// <summary>
-    /// Asynchronicznie dodaje klucz do listy w Redis.
+    /// Asynchronously adds a key to a list in Redis.
     /// </summary>
-    /// <param name="list">Nazwa listy, do której zostanie dodany klucz.</param>
-    /// <param name="key">Klucz do dodania do listy.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="list">Name of the list to which the key will be added.</param>
+    /// <param name="key">Key to add to the list.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     Task AddToList(string list, string key);
     
     /// <summary>
-    /// Asynchronicznie usuwa klucz z listy w Redis.
+    /// Asynchronously removes a key from a list in Redis.
     /// </summary>
-    /// <param name="list">Nazwa listy, z której zostanie usunięty klucz.</param>
-    /// <param name="key">Klucz do usunięcia z listy.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="list">Name of the list from which the key will be removed.</param>
+    /// <param name="key">Key to remove from the list.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     Task RemoveFromList(string list, string key);
     
     Task<T?> PopFromList<T>(string list);
     Task<long> ListLength(string list);
     
     /// <summary>
-    /// Asynchronicznie pobiera wszystkie elementy z listy w Redis.
+    /// Asynchronously retrieves all elements from a list in Redis.
     /// </summary>
-    /// <typeparam name="T">Typ elementów w liście.</typeparam>
-    /// <param name="list">Nazwa listy, z której zostaną pobrane elementy.</param>
-    /// <returns>Lista zawierająca wszystkie elementy z Redis.</returns>
+    /// <typeparam name="T">Type of elements in the list.</typeparam>
+    /// <param name="list">Name of the list from which elements will be retrieved.</param>
+    /// <returns>List containing all elements from Redis.</returns>
     Task<List<T>> GetAllFromList<T>(string list);
     
     /// <summary>
-    /// Asynchronicznie wykonuje wsadową operację na Redis.
-    /// Pozwala na zgrupowanie wielu operacji w jedną transakcję.
+    /// Asynchronously executes a batch operation on Redis.
+    /// Allows grouping multiple operations into a single transaction.
     /// </summary>
-    /// <param name="batchOperations">Akcja definiująca operacje do wykonania w wsadzie.</param>
-    /// <returns>Zadanie reprezentujące operację asynchroniczną.</returns>
+    /// <param name="batchOperations">Action defining operations to execute in the batch.</param>
+    /// <returns>Task representing the asynchronous operation.</returns>
     Task ExecuteBatchAsync(Action<ICacheBatch> batchOperations);
 }

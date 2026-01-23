@@ -5,20 +5,20 @@ using R3Polska.Cache.Redis.Contract;
 using StackExchange.Redis;
 
 /// <summary>
-/// Wrapper dla operacji batchowych Redis, który śledzi wszystkie zadania w celu ich synchronizacji.
+/// Wrapper for Redis batch operations that tracks all tasks for synchronization.
 /// </summary>
 internal class RedisBatchWrapper(IBatch batch) : ICacheBatch
 {
     private readonly List<Task> _tasks = [];
 
     /// <summary>
-    /// Dodaje operację zapisu wartości.
+    /// Adds a value write operation.
     /// </summary>
-    /// <typeparam name="T">Typ zapisywanej wartości.</typeparam>
-    /// <param name="key">Klucz, pod którym zostanie zapisana wartość.</param>
-    /// <param name="value">Wartość do zapisania.</param>
-    /// <param name="expiration">Opcjonalny czas wygaśnięcia klucza.</param>
-    /// <returns>Zadanie reprezentujące operację zapisu.</returns>
+    /// <typeparam name="T">Type of the value to store.</typeparam>
+    /// <param name="key">Key under which the value will be stored.</param>
+    /// <param name="value">Value to store.</param>
+    /// <param name="expiration">Optional key expiration time.</param>
+    /// <returns>Task representing the write operation.</returns>
     public Task SetAsync<T>(string key, T value, TimeSpan? expiration = null)
     {
         string serialized;
@@ -33,11 +33,11 @@ internal class RedisBatchWrapper(IBatch batch) : ICacheBatch
     }
 
     /// <summary>
-    /// Dodaje operację dodania klucza do listy.
+    /// Adds an operation to add a key to a list.
     /// </summary>
-    /// <param name="list">Nazwa listy, do której zostanie dodany klucz.</param>
-    /// <param name="key">Klucz do dodania do listy.</param>
-    /// <returns>Zadanie reprezentujące operację dodania.</returns>
+    /// <param name="list">Name of the list to which the key will be added.</param>
+    /// <param name="key">Key to add to the list.</param>
+    /// <returns>Task representing the add operation.</returns>
     public Task AddToList(string list, string key)
     {
         var task = batch.ListRightPushAsync(list, key);
@@ -46,10 +46,10 @@ internal class RedisBatchWrapper(IBatch batch) : ICacheBatch
     }
 
     /// <summary>
-    /// Dodaje operację usunięcia klucza.
+    /// Adds a key removal operation.
     /// </summary>
-    /// <param name="key">Klucz do usunięcia.</param>
-    /// <returns>Zadanie reprezentujące operację usunięcia.</returns>
+    /// <param name="key">Key to remove.</param>
+    /// <returns>Task representing the removal operation.</returns>
     public Task RemoveAsync(string key)
     {
         var task = batch.KeyDeleteAsync(key);
@@ -58,11 +58,11 @@ internal class RedisBatchWrapper(IBatch batch) : ICacheBatch
     }
 
     /// <summary>
-    /// Dodaje operację usunięcia klucza z listy.
+    /// Adds an operation to remove a key from a list.
     /// </summary>
-    /// <param name="list">Nazwa listy, z której zostanie usunięty klucz.</param>
-    /// <param name="key">Klucz do usunięcia z listy.</param>
-    /// <returns>Zadanie reprezentujące operację usunięcia.</returns>
+    /// <param name="list">Name of the list from which the key will be removed.</param>
+    /// <param name="key">Key to remove from the list.</param>
+    /// <returns>Task representing the removal operation.</returns>
     public Task RemoveFromList(string list, string key)
     {
         var task = batch.ListRemoveAsync(list, key);
@@ -71,8 +71,8 @@ internal class RedisBatchWrapper(IBatch batch) : ICacheBatch
     }
 
     /// <summary>
-    /// Oczekuje na zakończenie wszystkich operacji w batchu.
+    /// Waits for all operations in the batch to complete.
     /// </summary>
-    /// <returns>Zadanie, które kończy się, gdy wszystkie operacje wsadu są zakończone.</returns>
+    /// <returns>Task that completes when all batch operations are finished.</returns>
     public Task WaitAll() => Task.WhenAll(_tasks);
 }

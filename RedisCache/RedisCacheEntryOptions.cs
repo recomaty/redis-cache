@@ -1,30 +1,30 @@
 namespace R3Polska.Cache.Redis;
 
 /// <summary>
-/// Opcje konfiguracji wpisu cache Redis określające czas wygaśnięcia.
-/// Umożliwia ustawienie absolutnego lub względnego czasu wygaśnięcia oraz wygaśnięcia przesuwnego.
+/// Redis cache entry configuration options specifying expiration time.
+/// Enables setting absolute or relative expiration time and sliding expiration.
 /// </summary>
 public class RedisCacheEntryOptions
 {
     /// <summary>
-    /// Pobiera lub ustawia absolutną datę wygaśnięcia wpisu cache.
-    /// Określa dokładny moment, w którym wpis zostanie usunięty.
+    /// Gets or sets the absolute expiration date of the cache entry.
+    /// Specifies the exact moment when the entry will be removed.
     /// </summary>
     public DateTimeOffset? AbsoluteExpiration { get; set; }
 
     /// <summary>
-    /// Pobiera lub ustawia absolutny czas wygaśnięcia względem obecnego czasu.
-    /// Określa jak długo od teraz wpis będzie ważny.
+    /// Gets or sets the absolute expiration time relative to the current time.
+    /// Specifies how long from now the entry will be valid.
     /// </summary>
     public TimeSpan? AbsoluteExpirationRelativeToNow { get; set; }
 
     /// <summary>
-    /// Pobiera czas wygaśnięcia jako TimeSpan dla Redis.
-    /// Oblicza najbardziej odpowiedni czas wygaśnięcia na podstawie ustawionych opcji.
+    /// Gets the expiration time as TimeSpan for Redis.
+    /// Calculates the most appropriate expiration time based on the configured options.
     /// </summary>
     /// <returns>
-    /// TimeSpan reprezentujący czas wygaśnięcia lub null, jeśli nie ustawiono żadnej opcji.
-    /// W przypadku absolutnego wygaśnięcia zwraca pozostały czas do wygaśnięcia.
+    /// TimeSpan representing the expiration time or null if no option is set.
+    /// For absolute expiration, returns the remaining time until expiration.
     /// </returns>
     public TimeSpan? GetExpiration()
     {
