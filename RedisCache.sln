@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RedisCache", "RedisCache\Re
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RedisCache.Tests", "RedisCache.Tests\RedisCache.Tests.csproj", "{E2A4C2C7-7D3B-46AA-9F58-8F6F5B6E8E9C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RedisCache.BddTests", "RedisCache.BddTests\RedisCache.BddTests.csproj", "{6C9C3D6E-3B2F-4A63-8A1E-83B49F0F6F9E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{E2A4C2C7-7D3B-46AA-9F58-8F6F5B6E8E9C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E2A4C2C7-7D3B-46AA-9F58-8F6F5B6E8E9C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E2A4C2C7-7D3B-46AA-9F58-8F6F5B6E8E9C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6C9C3D6E-3B2F-4A63-8A1E-83B49F0F6F9E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6C9C3D6E-3B2F-4A63-8A1E-83B49F0F6F9E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6C9C3D6E-3B2F-4A63-8A1E-83B49F0F6F9E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6C9C3D6E-3B2F-4A63-8A1E-83B49F0F6F9E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

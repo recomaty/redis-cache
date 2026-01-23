@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="RedisCache.Tests" />
+    <InternalsVisibleTo Include="RedisCache.BddTests" />
   </ItemGroup>
 
 </Project>

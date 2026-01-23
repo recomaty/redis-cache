@@ -1,4 +1,4 @@
-.PHONY: build clean test coverage prepare-test coverage-html
+.PHONY: build clean test coverage prepare-test coverage-html bdd bdd-up bdd-down bdd-run
 
 build:
 	dotnet build RedisCache.sln
@@ -8,6 +8,20 @@ clean:
 
 test:
 	dotnet test RedisCache.sln
+
+bdd:
+	dotnet test RedisCache.BddTests/RedisCache.BddTests.csproj
+
+bdd-up:
+	docker compose up -d
+
+bdd-down:
+	docker compose down
+
+bdd-run:
+	docker compose up -d
+	dotnet test RedisCache.BddTests/RedisCache.BddTests.csproj
+	docker compose down
 
 coverage:
 	dotnet test RedisCache.sln --collect:"XPlat Code Coverage" --settings coverlet.runsettings
