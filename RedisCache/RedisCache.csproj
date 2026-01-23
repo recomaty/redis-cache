@@ -4,6 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PackageId>R3Polska.Cache.Redis</PackageId>
     <Authors>IDCT Bartosz Pachołek; R3 Polska Sp. z o.o.</Authors>
     <Company>R3 Polska Sp. z o.o.</Company>
     <Version>1.0.0</Version>
