@@ -20,13 +20,13 @@ A lightweight, type-safe Redis cache wrapper for .NET that simplifies object sto
 ## Installation
 
 ```bash
-dotnet add package RedisCache
+dotnet add package R3Polska.Cache.Redis --version 1.0.0
 ```
 
 Or add to your `.csproj` file:
 
 ```xml
-<PackageReference Include="RedisCache" Version="1.0.0" />
+<PackageReference Include="R3Polska.Cache.Redis" Version="1.0.0" />
 ```
 
 ## Quick Start
