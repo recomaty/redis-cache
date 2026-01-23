@@ -1,4 +1,4 @@
-.PHONY: build clean test coverage prepare-test coverage-html bdd bdd-up bdd-down bdd-run
+.PHONY: build clean test coverage prepare-test coverage-html bdd bdd-up bdd-down bdd-run pack
 
 build:
 	dotnet build RedisCache.sln
@@ -35,3 +35,6 @@ coverage-html: coverage
 	dotnet tool restore
 	dotnet reportgenerator -reports:"./RedisCache.Tests/TestResults/**/coverage.cobertura.xml" -targetdir:"./coveragereport" -reporttypes:Html
 	@echo "Coverage report generated at coveragereport/index.html"
+
+pack:
+	dotnet pack RedisCache/RedisCache.csproj -c Release -o ./nupkg
