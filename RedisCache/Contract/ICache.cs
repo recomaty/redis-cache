@@ -90,4 +90,13 @@ public interface ICache
     /// <param name="batchOperations">Action defining operations to execute in the batch.</param>
     /// <returns>Task representing the asynchronous operation.</returns>
     Task ExecuteBatchAsync(Action<ICacheBatch> batchOperations);
+
+    /// <summary>
+    /// Synchronously persists the current database state to disk.
+    /// When strict is true, this method blocks until the save operation completes, ensuring all data is flushed to disk.
+    /// When strict is false, the save operation runs in the background.
+    /// </summary>
+    /// <param name="strict">If true, performs a blocking foreground save. If false, performs a background save.</param>
+    /// <returns>The timestamp of the last successful save operation.</returns>
+    Task<DateTime> SyncStoreAsync(bool strict = true);
 }

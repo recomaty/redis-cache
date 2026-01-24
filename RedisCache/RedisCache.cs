@@ -12,6 +12,7 @@ namespace R3Polska.Cache.Redis;
 /// </summary>
 public class RedisCache(IConnectionMultiplexer redis) : ICache
 {
+    private readonly IConnectionMultiplexer _redis = redis;
     private readonly IDatabase _db = redis.GetDatabase();
     private readonly JsonSerializerOptions _options = new()
     {
@@ -189,5 +190,21 @@ public class RedisCache(IConnectionMultiplexer redis) : ICache
                 .Where(r => !r.IsNullOrEmpty)
                 .Select(r => JsonSerializer.Deserialize<T>(r!, _options))
                 .ToList()!;
+    }
+
+    /// <summary>
+    /// Synchronously persists the current database state to disk.
+    /// When strict is true, this method blocks until the save operation completes, ensuring all data is flushed to disk.
+    /// When strict is false, the save operation runs in the background.
+    /// </summary>
+    /// <param name="strict">If true, performs a blocking foreground save. If false, performs a background save.</param>
+    /// <returns>The timestamp of the last successful save operation.</returns>
+    public async Task<DateTime> SyncStoreAsync(bool strict = true)
+    {
+        var endpoint = _redis.GetEndPoints().First();
+        var server = _redis.GetServer(endpoint);
+        var saveType = strict ? SaveType.ForegroundSave : SaveType.BackgroundSave;
+        await server.SaveAsync(saveType);
+        return server.LastSave();
     }
 }

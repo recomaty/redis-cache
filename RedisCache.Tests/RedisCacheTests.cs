@@ -788,6 +788,104 @@ public class RedisCacheTests
 
     #endregion
 
+    #region SyncStoreAsync Tests
+
+    [Fact]
+    public async Task SyncStoreAsync_WhenStrictIsTrue_ShouldCallSaveWithForegroundSave()
+    {
+        // Arrange
+        var mockServer = new Mock<IServer>();
+        var expectedLastSave = DateTime.UtcNow;
+        var endpoint = new System.Net.DnsEndPoint("localhost", 6379);
+
+        _mockConnection.Setup(c => c.GetEndPoints(It.IsAny<bool>()))
+            .Returns([endpoint]);
+        _mockConnection.Setup(c => c.GetServer(endpoint, It.IsAny<object>()))
+            .Returns(mockServer.Object);
+        mockServer.Setup(s => s.SaveAsync(SaveType.ForegroundSave, CommandFlags.None))
+            .Returns(Task.CompletedTask);
+        mockServer.Setup(s => s.LastSave(CommandFlags.None))
+            .Returns(expectedLastSave);
+
+        // Act
+        var result = await _cache.SyncStoreAsync(strict: true);
+
+        // Assert
+        mockServer.Verify(s => s.SaveAsync(SaveType.ForegroundSave, CommandFlags.None), Times.Once);
+        result.ShouldBe(expectedLastSave);
+    }
+
+    [Fact]
+    public async Task SyncStoreAsync_WhenStrictIsFalse_ShouldCallSaveWithBackgroundSave()
+    {
+        // Arrange
+        var mockServer = new Mock<IServer>();
+        var expectedLastSave = DateTime.UtcNow;
+        var endpoint = new System.Net.DnsEndPoint("localhost", 6379);
+
+        _mockConnection.Setup(c => c.GetEndPoints(It.IsAny<bool>()))
+            .Returns([endpoint]);
+        _mockConnection.Setup(c => c.GetServer(endpoint, It.IsAny<object>()))
+            .Returns(mockServer.Object);
+        mockServer.Setup(s => s.SaveAsync(SaveType.BackgroundSave, CommandFlags.None))
+            .Returns(Task.CompletedTask);
+        mockServer.Setup(s => s.LastSave(CommandFlags.None))
+            .Returns(expectedLastSave);
+
+        // Act
+        var result = await _cache.SyncStoreAsync(strict: false);
+
+        // Assert
+        mockServer.Verify(s => s.SaveAsync(SaveType.BackgroundSave, CommandFlags.None), Times.Once);
+        result.ShouldBe(expectedLastSave);
+    }
+
+    [Fact]
+    public async Task SyncStoreAsync_WithDefaultParameter_ShouldUseForegroundSave()
+    {
+        // Arrange
+        var mockServer = new Mock<IServer>();
+        var expectedLastSave = new DateTime(2026, 1, 24, 12, 0, 0, DateTimeKind.Utc);
+        var endpoint = new System.Net.DnsEndPoint("localhost", 6379);
+
+        _mockConnection.Setup(c => c.GetEndPoints(It.IsAny<bool>()))
+            .Returns([endpoint]);
+        _mockConnection.Setup(c => c.GetServer(endpoint, It.IsAny<object>()))
+            .Returns(mockServer.Object);
+        mockServer.Setup(s => s.SaveAsync(SaveType.ForegroundSave, CommandFlags.None))
+            .Returns(Task.CompletedTask);
+        mockServer.Setup(s => s.LastSave(CommandFlags.None))
+            .Returns(expectedLastSave);
+
+        // Act
+        var result = await _cache.SyncStoreAsync();
+
+        // Assert
+        mockServer.Verify(s => s.SaveAsync(SaveType.ForegroundSave, CommandFlags.None), Times.Once);
+        result.ShouldBe(expectedLastSave);
+    }
+
+    [Fact]
+    public async Task SyncStoreAsync_WhenSaveFails_ShouldThrowException()
+    {
+        // Arrange
+        var mockServer = new Mock<IServer>();
+        var endpoint = new System.Net.DnsEndPoint("localhost", 6379);
+
+        _mockConnection.Setup(c => c.GetEndPoints(It.IsAny<bool>()))
+            .Returns([endpoint]);
+        _mockConnection.Setup(c => c.GetServer(endpoint, It.IsAny<object>()))
+            .Returns(mockServer.Object);
+        mockServer.Setup(s => s.SaveAsync(SaveType.ForegroundSave, CommandFlags.None))
+            .ThrowsAsync(new RedisException("Save failed"));
+
+        // Act & Assert
+        await Should.ThrowAsync<RedisException>(async () => 
+            await _cache.SyncStoreAsync());
+    }
+
+    #endregion
+
     #region Test Helper Classes
 
     private class TestClass
